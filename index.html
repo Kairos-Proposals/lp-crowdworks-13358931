@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kairos Proposal — TOP・下層ページ コーディングご提案</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#14314D;
+    --navy-light:#1B3A5C;
+    --paper:#F4F1EA;
+    --paper-dim:#E8E3D6;
+    --ink:#1F2A33;
+    --vermilion:#D45D42;
+    --sky:#7FB3C7;
+    --line:#8CA0AE;
+    --font-head:'Space Grotesk','Zen Kaku Gothic New',sans-serif;
+    --font-jp-head:'Zen Kaku Gothic New',sans-serif;
+    --font-body:'Noto Sans JP',sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:var(--font-body);
+    color:var(--ink);
+    background:var(--paper);
+    line-height:1.8;
+    overflow-x:hidden;
+  }
+  h1,h2,h3{font-family:var(--font-jp-head);font-weight:900;}
+  .eyebrow{
+    font-family:var(--font-head);
+    letter-spacing:0.18em;
+    font-size:0.72rem;
+    color:var(--sky);
+    text-transform:uppercase;
+  }
+  .wrap{
+    max-width:1080px;
+    margin:0 auto;
+    padding:0 24px;
+  }
+
+  /* ============ HERO ============ */
+  .hero{
+    position:relative;
+    min-height:100vh;
+    background:var(--navy);
+    color:var(--paper);
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    overflow:hidden;
+  }
+  .blueprint-grid{
+    position:absolute;
+    inset:0;
+    background-image:
+      repeating-linear-gradient(0deg, rgba(127,179,199,0.10) 0, rgba(127,179,199,0.10) 1px, transparent 1px, transparent 40px),
+      repeating-linear-gradient(90deg, rgba(127,179,199,0.10) 0, rgba(127,179,199,0.10) 1px, transparent 1px, transparent 40px);
+    pointer-events:none;
+  }
+  .blueprint-grid::after{
+    content:"";
+    position:absolute;
+    inset:0;
+    background-image:
+      repeating-linear-gradient(0deg, rgba(244,241,234,0.05) 0, rgba(244,241,234,0.05) 1px, transparent 1px, transparent 200px),
+      repeating-linear-gradient(90deg, rgba(244,241,234,0.05) 0, rgba(244,241,234,0.05) 1px, transparent 1px, transparent 200px);
+  }
+  .corner-marks span{
+    position:absolute;
+    width:16px;height:16px;
+    border:2px solid var(--vermilion);
+    opacity:0.85;
+  }
+  .corner-marks .tl{top:24px;left:24px;border-right:none;border-bottom:none;}
+  .corner-marks .tr{top:24px;right:24px;border-left:none;border-bottom:none;}
+  .corner-marks .bl{bottom:24px;left:24px;border-right:none;border-top:none;}
+  .corner-marks .br{bottom:24px;right:24px;border-left:none;border-top:none;}
+
+  .hero-inner{
+    position:relative;
+    z-index:2;
+    padding:0 24px;
+    max-width:920px;
+    margin:0 auto;
+    width:100%;
+  }
+  .hero-tag{
+    display:inline-flex;
+    align-items:center;
+    gap:10px;
+    border:1px solid var(--sky);
+    padding:6px 14px;
+    border-radius:2px;
+    font-family:var(--font-head);
+    font-size:0.72rem;
+    letter-spacing:0.14em;
+    color:var(--sky);
+    margin-bottom:32px;
+  }
+  .hero-tag::before{content:"◎";}
+  .hero h1{
+    font-size:clamp(2rem, 5.2vw, 3.6rem);
+    line-height:1.5;
+    letter-spacing:0.02em;
+    margin-bottom:24px;
+    color:var(--paper);
+  }
+  .hero h1 em{
+    font-style:normal;
+    color:var(--vermilion);
+    position:relative;
+  }
+  .hero-sub{
+    font-size:1rem;
+    color:var(--sky);
+    font-family:var(--font-head);
+    letter-spacing:0.05em;
+    margin-bottom:56px;
+  }
+
+  .dim-line{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    color:var(--line);
+    font-family:var(--font-head);
+    font-size:0.78rem;
+    letter-spacing:0.08em;
+  }
+  .dim-line .bar{
+    flex:1;
+    height:1px;
+    background:var(--line);
+    position:relative;
+  }
+  .dim-line .bar::before,.dim-line .bar::after{
+    content:"";
+    position:absolute;
+    top:-4px;
+    width:1px;
+    height:9px;
+    background:var(--line);
+  }
+  .dim-line .bar::before{left:0;}
+  .dim-line .bar::after{right:0;}
+
+  .scroll-cue{
+    position:absolute;
+    bottom:32px;
+    left:50%;
+    transform:translateX(-50%);
+    font-family:var(--font-head);
+    font-size:0.68rem;
+    letter-spacing:0.2em;
+    color:var(--sky);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:6px;
+    z-index:2;
+  }
+  .scroll-cue .arrow{
+    width:1px;height:36px;
+    background:linear-gradient(var(--sky), transparent);
+  }
+
+  /* ============ SECTION COMMON ============ */
+  section{
+    padding:100px 0;
+    position:relative;
+  }
+  .section-head{
+    margin-bottom:56px;
+  }
+  .section-num{
+    font-family:var(--font-head);
+    color:var(--vermilion);
+    font-size:0.8rem;
+    letter-spacing:0.16em;
+    display:block;
+    margin-bottom:10px;
+  }
+  .section-head h2{
+    font-size:clamp(1.5rem, 3.4vw, 2.2rem);
+    color:var(--navy);
+    line-height:1.5;
+  }
+  .section-head p.lead{
+    margin-top:16px;
+    max-width:640px;
+    color:#465866;
+    font-size:0.98rem;
+  }
+
+  /* ============ UNDERSTANDING ============ */
+  .understand{
+    background:var(--paper);
+  }
+  .understand-grid{
+    display:grid;
+    grid-template-columns:1fr 1.15fr;
+    gap:64px;
+    align-items:start;
+  }
+  .page-count-box{
+    background:var(--navy);
+    color:var(--paper);
+    padding:32px;
+    border-radius:2px;
+    position:relative;
+  }
+  .page-count-box .num{
+    font-family:var(--font-head);
+    font-size:4rem;
+    color:var(--paper);
+    line-height:1;
+  }
+  .page-count-box .num span{color:var(--vermilion);}
+  .page-count-box .label{
+    font-family:var(--font-head);
+    font-size:0.75rem;
+    letter-spacing:0.14em;
+    color:var(--sky);
+    margin-top:6px;
+    margin-bottom:24px;
+  }
+  .grid-40{
+    display:grid;
+    grid-template-columns:repeat(10, 1fr);
+    gap:5px;
+  }
+  .grid-40 i{
+    display:block;
+    padding-top:100%;
+    background:rgba(244,241,234,0.14);
+    border-radius:1px;
+  }
+  .grid-40 i:nth-child(1){background:var(--vermilion);}
+  .grid-40 i:nth-child(n+2){background:rgba(127,179,199,0.5);}
+  .grid-40 .note{
+    grid-column:1/-1;
+    padding-top:0;
+    height:auto;
+    display:flex;
+    gap:14px;
+    font-size:0.72rem;
+    color:var(--line);
+    margin-top:12px;
+    font-family:var(--font-head);
+    letter-spacing:0.05em;
+  }
+  .swatch{width:10px;height:10px;display:inline-block;margin-right:6px;vertical-align:middle;}
+
+  .req-list{
+    list-style:none;
+  }
+  .req-list li{
+    padding:22px 0 22px 40px;
+    border-bottom:1px solid rgba(140,160,174,0.4);
+    position:relative;
+    color:#37454f;
+    font-size:0.98rem;
+  }
+  .req-list li:first-child{border-top:1px solid rgba(140,160,174,0.4);}
+  .req-list li::before{
+    content:"";
+    position:absolute;
+    left:0;
+    top:28px;
+    width:20px;
+    height:1px;
+    background:var(--vermilion);
+  }
+  .req-list li strong{
+    display:block;
+    color:var(--navy);
+    font-family:var(--font-jp-head);
+    font-weight:700;
+    margin-bottom:4px;
+    font-size:1rem;
+  }
+
+  /* ============ VALUE CARDS ============ */
+  .values{
+    background:var(--navy);
+    color:var(--paper);
+  }
+  .values .section-head h2{color:var(--paper);}
+  .values .section-head p.lead{color:var(--sky);}
+  .values .section-num{color:var(--vermilion);}
+  .value-grid{
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:1px;
+    background:rgba(127,179,199,0.25);
+    border:1px solid rgba(127,179,199,0.25);
+  }
+  .value-card{
+    background:var(--navy-light);
+    padding:36px 30px;
+    position:relative;
+  }
+  .value-card .idx{
+    font-family:var(--font-head);
+    font-size:0.75rem;
+    color:var(--sky);
+    letter-spacing:0.1em;
+    margin-bottom:20px;
+    display:block;
+  }
+  .value-card h3{
+    font-size:1.08rem;
+    color:var(--paper);
+    margin-bottom:14px;
+    line-height:1.5;
+  }
+  .value-card p{
+    font-size:0.9rem;
+    color:#C9D6DC;
+  }
+  .value-card:hover{
+    background:#204768;
+  }
+
+  /* ============ PROCESS ============ */
+  .process{
+    background:var(--paper-dim);
+  }
+  .timeline{
+    position:relative;
+    margin-top:20px;
+  }
+  .timeline::before{
+    content:"";
+    position:absolute;
+    left:18px;
+    top:8px;
+    bottom:8px;
+    width:1px;
+    background:repeating-linear-gradient(to bottom, var(--line) 0, var(--line) 6px, transparent 6px, transparent 12px);
+  }
+  .tl-item{
+    position:relative;
+    padding:0 0 48px 60px;
+  }
+  .tl-item:last-child{padding-bottom:0;}
+  .tl-item::before{
+    content:"";
+    position:absolute;
+    left:9px;
+    top:2px;
+    width:19px;
+    height:19px;
+    border-radius:50%;
+    background:var(--paper-dim);
+    border:2px solid var(--vermilion);
+  }
+  .tl-step{
+    font-family:var(--font-head);
+    font-size:0.72rem;
+    letter-spacing:0.16em;
+    color:var(--vermilion);
+    margin-bottom:6px;
+    display:block;
+  }
+  .tl-item h3{
+    font-size:1.1rem;
+    color:var(--navy);
+    margin-bottom:8px;
+  }
+  .tl-item p{
+    color:#4a5a66;
+    font-size:0.92rem;
+    max-width:560px;
+  }
+
+  /* ============ CLOSING ============ */
+  .closing{
+    background:var(--navy);
+    color:var(--paper);
+    text-align:center;
+    padding:120px 0;
+    position:relative;
+    overflow:hidden;
+  }
+  .closing::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    background-image:repeating-linear-gradient(45deg, rgba(127,179,199,0.05) 0 2px, transparent 2px 26px);
+  }
+  .closing-inner{position:relative;z-index:2;}
+  .closing .eyebrow{margin-bottom:20px;display:block;}
+  .closing h2{
+    font-size:clamp(1.6rem, 4vw, 2.6rem);
+    line-height:1.6;
+    margin-bottom:20px;
+  }
+  .closing p{
+    color:var(--sky);
+    max-width:520px;
+    margin:0 auto 44px;
+    font-size:0.98rem;
+  }
+  .cta-btn{
+    display:inline-flex;
+    align-items:center;
+    gap:14px;
+    background:var(--vermilion);
+    color:var(--paper);
+    padding:18px 40px;
+    font-family:var(--font-head);
+    font-weight:500;
+    letter-spacing:0.05em;
+    text-decoration:none;
+    border-radius:2px;
+    transition:transform 0.2s ease, background 0.2s ease;
+  }
+  .cta-btn:hover{
+    background:#b64a32;
+    transform:translateY(-2px);
+  }
+  .footer-note{
+    margin-top:60px;
+    font-size:0.72rem;
+    color:var(--line);
+    font-family:var(--font-head);
+    letter-spacing:0.1em;
+  }
+
+  @media (max-width: 860px){
+    .understand-grid{grid-template-columns:1fr;gap:40px;}
+    .value-grid{grid-template-columns:repeat(2, 1fr);}
+  }
+  @media (max-width: 560px){
+    section{padding:70px 0;}
+    .value-grid{grid-template-columns:1fr;}
+    .page-count-box .num{font-size:3rem;}
+    .hero-inner{padding:0 20px;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ HERO ============ -->
+<section class="hero">
+  <div class="blueprint-grid"></div>
+  <div class="corner-marks">
+    <span class="tl"></span><span class="tr"></span><span class="bl"></span><span class="br"></span>
+  </div>
+  <div class="hero-inner">
+    <div class="hero-tag">PROPOSAL FOR codem2020</div>
+    <h1>TOP1点、下層39点。<br>40ページの設計図を、<em>寸分違わず</em>組み上げる。</h1>
+    <div class="hero-sub">Webサイト TOP・下層ページ コーディング一式のご提案 — Kairos</div>
+    <div class="dim-line">
+      <span>ORIGIN</span>
+      <span class="bar"></span>
+      <span>KAIROS / CODING TEAM</span>
+    </div>
+  </div>
+  <div class="scroll-cue">
+    <span>SCROLL</span>
+    <span class="arrow"></span>
+  </div>
+</section>
+
+<!-- ============ UNDERSTANDING ============ -->
+<section class="understand">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="section-num">01 / UNDERSTANDING</span>
+      <h2>貴社案件への理解</h2>
+      <p class="lead">TOPページ1点・下層ページ39点、合計40ページのコーディング。ヘッダー・フッターのフォーマットはご支給とのこと。量産フェーズに入ってもクオリティがブレない実装体制と、限られた予算・納期の中での確実な検収が、最も重要なポイントだと理解しています。</p>
+    </div>
+
+    <div class="understand-grid">
+      <div class="page-count-box">
+        <div class="num">40<span>P</span></div>
+        <div class="label">TOTAL PAGES TO BUILD</div>
+        <div class="grid-40" id="grid40"></div>
+        <div class="grid-40" style="margin-top:12px;">
+          <div class="note">
+            <span><span class="swatch" style="background:var(--vermilion);"></span>TOP</span>
+            <span><span class="swatch" style="background:rgba(127,179,199,0.5);"></span>下層 × 39</span>
+          </div>
+        </div>
+      </div>
+
+      <ul class="req-list">
+        <li>
+          <strong>支給フォーマットの正確な再現</strong>
+          ヘッダー・フッターは既にご用意いただける前提。デザインの意図を崩さず、全40ページに一貫して適用できる形へ落とし込みます。
+        </li>
+        <li>
+          <strong>量産時の品質担保</strong>
+          ページ数が多いほど「後半でクオリティが下がる」リスクが生まれます。共通ルールとコンポーネント化で、1ページ目と40ページ目の品質を揃えます。
+        </li>
+        <li>
+          <strong>予算・納期内での確実な着地</strong>
+          50,000〜100,000円のご予算内で完了できるよう、作業範囲と工程を事前に明確化し、認識齟齬のない進行を徹底します。
+        </li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ VALUES ============ -->
+<section class="values">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="section-num">02 / WHAT KAIROS OFFERS</span>
+      <h2>Kairosが提供できる価値</h2>
+      <p class="lead">「量」があっても「質」を落とさないための、コーディング体制をご提供します。</p>
+    </div>
+
+    <div class="value-grid">
+      <div class="value-card">
+        <span class="idx">01</span>
+        <h3>設計図の解読力</h3>
+        <p>支給いただくヘッダー・フッターのフォーマットを正確に読み取り、デザインの意図を損なわないマークアップを行います。</p>
+      </div>
+      <div class="value-card">
+        <span class="idx">02</span>
+        <h3>量産に強いコンポーネント設計</h3>
+        <p>共通パーツをテンプレート化し、40ページ全体で一貫した品質とスピードを両立します。</p>
+      </div>
+      <div class="value-card">
+        <span class="idx">03</span>
+        <h3>端まで崩れないレスポンシブ</h3>
+        <p>スマートフォン・タブレット・PC、あらゆる画面幅で意図した見た目を再現します。</p>
+      </div>
+      <div class="value-card">
+        <span class="idx">04</span>
+        <h3>進捗の見える化</h3>
+        <p>40ページの制作状況をリストで管理し、いつでも進捗状況をご確認いただけます。</p>
+      </div>
+      <div class="value-card">
+        <span class="idx">05</span>
+        <h3>可読性・保守性の高いコード</h3>
+        <p>将来の更新・引き継ぎを見据え、誰が見ても分かる構造化された実装を行います。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PROCESS ============ -->
+<section class="process">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="section-num">03 / PROCESS</span>
+      <h2>進め方・スケジュールイメージ</h2>
+      <p class="lead">ご発注後、以下のステップで着実に40ページを組み上げていきます。</p>
+    </div>
+
+    <div class="timeline">
+      <div class="tl-item">
+        <span class="tl-step">STEP 01</span>
+        <h3>ヒアリング・支給データ確認</h3>
+        <p>デザインカンプ、ヘッダー・フッターのフォーマット、コーディング規約のご希望などを確認します。</p>
+      </div>
+      <div class="tl-item">
+        <span class="tl-step">STEP 02</span>
+        <h3>共通パーツの実装</h3>
+        <p>ヘッダー・フッター・基本コンポーネントをコーディングし、全ページの土台を固めます。</p>
+      </div>
+      <div class="tl-item">
+        <span class="tl-step">STEP 03</span>
+        <h3>TOPページのコーディング</h3>
+        <p>サイトの顔となるTOPページを先行して仕上げ、方向性のすり合わせを行います。</p>
+      </div>
+      <div class="tl-item">
+        <span class="tl-step">STEP 04</span>
+        <h3>下層39ページの量産コーディング</h3>
+        <p>共通ルールに沿って、下層ページを効率よく、かつ品質を保ちながら実装します。</p>
+      </div>
+      <div class="tl-item">
+        <span class="tl-step">STEP 05</span>
+        <h3>検証・納品</h3>
+        <p>クロスブラウザ・レスポンシブ確認を経て、40ページ一式を納品いたします。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CLOSING ============ -->
+<section class="closing">
+  <div class="wrap closing-inner">
+    <span class="eyebrow">NEXT ACTION</span>
+    <h2>まずは支給予定のデザインデータを<br>拝見させてください。</h2>
+    <p>ページ構成やフォーマットを確認させていただいた上で、正式なお見積り・スケジュールをご提示します。ご質問だけでもお気軽にどうぞ。</p>
+    <a href="#" class="cta-btn">このプロジェクトについて相談する →</a>
+    <div class="footer-note">KAIROS — WEB PRODUCTION &amp; DEVELOPMENT TEAM</div>
+  </div>
+</section>
+
+<script>
+  const grid = document.getElementById('grid40');
+  for(let i=0;i<40;i++){
+    const cell = document.createElement('i');
+    grid.appendChild(cell);
+  }
+</script>
+
+</body>
+</html>
